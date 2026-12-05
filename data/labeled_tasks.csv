@@ -1,0 +1,21 @@
+task_id,text,label,judge,date
+t01,Who are the authors of the paper 'Attention Is All You Need'?,cheap,user-rule,2026-12-06
+t02,What does the abbreviation BERT stand for?,cheap,user-rule,2026-12-06
+t03,In which year was the GPT-3 paper published?,cheap,user-rule,2026-12-06
+t04,What is T5 short for in the T5 paper?,cheap,user-rule,2026-12-06
+t05,What is the first author surname of the XLNet paper?,cheap,user-rule,2026-12-06
+t06,What does NIST stand for in NIST 800-53?,cheap,user-rule,2026-12-06
+t07,How many layers does the base BERT model have?,cheap,user-rule,2026-12-06
+t08,What activation function is used in the Transformer feed-forward network?,cheap,user-rule,2026-12-06
+t09,What is the name of the hardware unit mentioned in the Transformer paper?,cheap,user-rule,2026-12-06
+t10,In what year was the original Transformer paper published?,cheap,user-rule,2026-12-06
+t11,Compare BERT and XLNet: how does each handle bidirectional context differently?,frontier,user-rule,2026-12-06
+t12,Contrast the training objectives of GPT-3 and BERT across their papers.,frontier,user-rule,2026-12-06
+t13,Synthesize the main limits of the Transformer architecture mentioned across the papers.,frontier,user-rule,2026-12-06
+t14,Compare GPT-4 and GPT-3 capabilities as described across both documents.,frontier,user-rule,2026-12-06
+t15,What are the advantages and disadvantages of permutation language modeling versus masked language modeling?,frontier,user-rule,2026-12-06
+t16,Across all documents which model introduced self-attention first and how did later models build on it?,frontier,user-rule,2026-12-06
+t17,Compare encoder-only BERT versus decoder-only GPT architectures and their typical tasks.,frontier,user-rule,2026-12-06
+t18,Explain the difference between T5 text-to-text framing and BERT classification framing across the papers.,frontier,user-rule,2026-12-06
+t19,Which is better for a classification task: BERT or XLNet? Justify using both papers.,frontier,user-rule,2026-12-06
+t20,Across all documents trace how the idea of pre-training evolved from GPT to BERT to T5.,frontier,user-rule,2026-12-06
