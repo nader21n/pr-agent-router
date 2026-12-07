@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cost-Aware Agent Router — Live Dashboard</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #10151c; color: #e6edf3; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #8b98a5; font-size: 13px; margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; margin-bottom: 16px; }
+  input { flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid #2b3644; background: #18202b; color: #e6edf3; font-size: 14px; }
+  button { padding: 9px 18px; border-radius: 8px; border: 0; background: #1f6feb; color: #fff; font-size: 14px; cursor: pointer; }
+  button:hover { background: #388bfd; }
+
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .card { background: #18202b; border: 1px solid #2b3644; border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+  .card .k { color: #8b98a5; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .card .v { font-size: 18px; margin-top: 2px; }
+  #log { display: flex; flex-direction: column; gap: 6px; }
+  .ev { background: #141b24; border: 1px solid #232f3d; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .badge { display: inline-block; background: #1f6feb; color: #fff; border-radius: 5px; padding: 1px 7px; font-size: 11px; margin-right: 8px; }
+  .badge.cost { background: #1a7f37; } .badge.err { background: #b62324; } .badge.txt { background: #6e5494; }
+  #answer { white-space: pre-wrap; line-height: 1.5; }
+  .foot { color: #8b98a5; font-size: 12px; margin-top: 16px; }
+
+</style>
+</head>
+<body>
+<h1>Cost-Aware Agent Router</h1>
+<div class="sub">Live AG-UI events over SSE · demo run</div>
+<div class="row">
+  <input id="task" value="how do transformers use attention?">
+  <button id="runBtn">Run</button>
+</div>
+
+<div class="stats">
+  <div class="card"><div class="k">Status</div><div class="v" id="stStatus">idle</div></div>
+  <div class="card"><div class="k">Tier</div><div class="v" id="stTier">—</div></div>
+  <div class="card"><div class="k">Tool latency</div><div class="v" id="stLat">—</div></div>
+  <div class="card"><div class="k">Est. cost (USD)</div><div class="v" id="stCost">—</div></div>
+  <div class="card"><div class="k">Tokens p/c/out</div><div class="v" id="stTok">—</div></div>
+</div>
+<div id="log"></div>
+<div class="card" style="margin-top:16px"><div class="k">Answer</div><div id="answer" class="v" style="font-size:15px"></div></div>
+<div class="foot">Costs are estimates computed from a published price table (prices.json), never real spending.</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let es = null;
+function addEvent(type, cls, text) {
+  const d = document.createElement('div');
+  d.className = 'ev';
+  d.innerHTML = '<span class="badge ' + cls + '">' + type + '</span>';
+  d.appendChild(document.createTextNode(text));
+  $('log').prepend(d);
+}
+
+function handle(ev) {
+  const t = ev.type || 'EVENT';
+  if (t === 'RUN_STARTED') { $('stStatus').textContent = 'running'; }
+  else if (t === 'STEP_FINISHED' && ev.stepName === 'route') {
+    $('stTier').textContent = ev.tier; $('stTier').title = ev.reason || '';
+    addEvent(t, '', 'route → ' + ev.tier + ' (' + (ev.reason || '') + ')'); return;
+  }
+  else if (t === 'TOOL_CALL_RESULT') {
+    $('stLat').textContent = ev.content.latency_ms + ' ms';
+    addEvent(t, '', ev.content.count + ' chunks · ' + ev.content.sources.join(', ')); return;
+  }
+
+    else if (t === 'TEXT_MESSAGE_CONTENT') {
+    $('answer').textContent += ev.delta || '';
+    addEvent(t, 'txt', 'answer text received'); return;
+  }
+  else if (t === 'COST_UPDATE') {
+    $('stCost').textContent = '$' + Number(ev.cost_usd).toFixed(6);
+    $('stTok').textContent = ev.prompt_tokens + '/' + ev.cached_tokens + '/' + ev.completion_tokens;
+    addEvent(t, 'cost', 'est. cost $' + Number(ev.cost_usd).toFixed(6) + ' · cached ' + ev.cached_tokens + ' tok'); return;
+  }
+  else if (t === 'RUN_ERROR') { $('stStatus').textContent = 'error'; addEvent(t, 'err', ev.message || 'run error'); if (es) es.close(); return; }
+  else if (t === 'RUN_FINISHED') { $('stStatus').textContent = 'finished'; if (es) es.close(); addEvent(t, 'cost', 'run finished'); return; }
+  addEvent(t, '', ev.stepName || ev.toolCallName || '');
+}
+
+function start() {
+  if (es) es.close();
+  $('log').innerHTML = ''; $('answer').textContent = '';
+  $('stStatus').textContent = 'connecting…';
+  $('stTier').textContent = '—'; $('stLat').textContent = '—'; $('stCost').textContent = '—'; $('stTok').textContent = '—';
+  const task = $('task').value;
+  es = new EventSource('/events?task=' + encodeURIComponent(task) + '&top_k=3');
+  es.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+  es.onerror = () => { $('stStatus').textContent = 'connection closed'; };
+}
+$('runBtn').addEventListener('click', start);
+</script>
+</body>
+</html>
