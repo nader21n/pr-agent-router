@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from groq import Groq
 from router import route
 from tool_client import knowledge_search
@@ -87,7 +87,8 @@ def demo_run(task: str, top_k: int = 3):
                 "content": f"Answer in 2-3 sentences using only this context:\n{context}\n\nQuestion: {task}",
             }
         ],
-        max_completion_tokens=600,
+        max_completion_tokens=1000,
+        reasoning_effort="low",
     )
 
     answer_text = resp.choices[0].message.content or ""
@@ -106,6 +107,11 @@ def demo_run(task: str, top_k: int = 3):
     )
     yield sse({"type": "COST_UPDATE", "runId": run_id, **cost})
     yield sse({"type": "RUN_FINISHED", "runId": run_id})
+
+
+@app.get("/")
+def dashboard():
+    return FileResponse(Path(__file__).with_name("dashboard.html"))
 
 
 @app.get("/events")
