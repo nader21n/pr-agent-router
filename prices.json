@@ -1,1 +1,18 @@
-{"source_url":"https://console.groq.com/docs/pricing","checked_on":"2026-12-6","models":{"openai/gpt-oss-20b":{"input_per_1m":0.17,"cached_input_per_1m":0.09,"output_per_1m":0.36,"assumption":"cached = input if no published cached price"}}}
+{
+    "source_url": "https://console.groq.com/docs/pricing",
+    "checked_on": "2026-12-7",
+    "models": {
+        "openai/gpt-oss-20b": {
+            "input_per_1m": 0.17,
+            "cached_input_per_1m": 0.09,
+            "output_per_1m": 0.36,
+            "assumption": "cached = input if no published cached price"
+        },
+        "openai/gpt-oss-120b": {
+            "input_per_1m": 0.33,
+            "cached_input_per_1m": 0.17,
+            "output_per_1m": 0.71,
+            "assumption": "cached = input if no published cached price"
+        }
+    }
+}
