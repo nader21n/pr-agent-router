@@ -15,8 +15,6 @@ Live SSE event stream captured from a real run (the dashboard renders the same s
 
 ![Live SSE event stream from a real run](docs/demo-events.png)
 
-*A narrated walkthrough video is the final step of this project and will be linked here once recorded.*
-
 ## Architecture
 
 ![System architecture](docs/architecture.svg)
@@ -155,7 +153,7 @@ data/eval_results.jsonl  (gitignored runtime data)
 prices.json              published price table (filled by hand, dated)
 ```
 
-KnowledgeHub side: `src/kh_server.py` in the KnowledgeHub project exposes `GET /health` and `POST /search` over its existing Chroma index.
+KnowledgeHub side: `src/kh_server.py` in the [KnowledgeHub project](https://github.com/nader21n/pr-knowledge-hub) exposes `GET /health` and `POST /search` over its existing Chroma index — see that repo for the service itself.
 
 ## Design decisions
 
