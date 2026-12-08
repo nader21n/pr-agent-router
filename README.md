@@ -5,13 +5,15 @@
 ![Groq](https://img.shields.io/badge/Groq-free%20tier-F55036)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-A small local app that routes each task to a cheap or frontier model, runs one agent loop whose only tool is a local RAG index (KnowledgeHub), streams the run live over SSE, and shows the estimated cost per completed task — computed from a published price table, never real spending.
+A small local app that routes each task to a cheap or frontier model, runs a fixed demo pipeline (route -> retrieve -> answer) whose retrieval step calls a local RAG index (KnowledgeHub), streams the run live over SSE, and shows the estimated cost per completed task — computed from a published price table, never real spending.
 
 **Why it exists.** Agent cost is dominated by re-reading cached context on every step, yet most people compare models by headline token price. This project makes the real number visible, and tests whether a simple router can keep quality while cutting estimated cost.
 
 ## Demo
 
 Live SSE event stream captured from a real run (the dashboard renders the same stream in the browser):
+
+![Live dashboard](docs/dashboard.png)
 
 ![Live SSE event stream from a real run](docs/demo-events.png)
 
@@ -25,6 +27,8 @@ Request flow, in order:
 2. The **tool client** calls the KnowledgeHub HTTP service (`POST /search`) and measures latency.
 3. The selected model answers from the retrieved context; tokens are priced from `prices.json` and every call is appended to the cost ledger.
 4. Every step is streamed to the dashboard as an AG-UI-style event over SSE, ending with a `COST_UPDATE`.
+
+> **Not an autonomous loop (yet).** `demo_run` follows a fixed sequence written in Python; the model only writes the final answer and never decides whether to call the tool. A model-driven tool-calling loop is the planned next step (the DocuAgent project).
 
 ## Features
 
@@ -127,7 +131,7 @@ Measured results (estimates from `prices.json`):
 | always-frontier | 1.25 | $0.007636 | 1067 |
 | **router** | **1.90** | $0.006517 | 983 |
 
-Router metrics: confusion TP=10 FP=0 FN=0 TN=10; regret 0/10 (no cheap-routed answer scored below 2); saves 15% vs always-frontier.
+Router metrics: confusion TP=10 FP=0 FN=0 TN=10; regret 0/10 (no cheap-routed answer scored below 2); saves 15% vs always-frontier. Honest read: always-cheap was almost as good (1.85 vs 1.90) at the lowest cost, so on 20 tasks the router's benefit is not proven — its value here is transparency and regret control, not a proven saving.
 
 Honest caveats:
 

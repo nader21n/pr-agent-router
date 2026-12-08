@@ -12,6 +12,7 @@ from tool_client import knowledge_search
 from ledger import append_record, compute_cost, load_prices
 
 CHEAP_MODEL = "openai/gpt-oss-20b"
+FRONTIER_MODEL = "openai/gpt-oss-120b"
 app = FastAPI(title="Agent Router demo (AG-UI over SSE)")
 
 
@@ -79,17 +80,20 @@ def demo_run(task: str, top_k: int = 3):
 
     yield sse({"type": "STEP_STARTED", "runId": run_id, "stepName": "answer"})
     context = "\n\n".join(c["text"] for c in found["chunks"][:2])
-    resp = _groq_client().chat.completions.create(
-        model=CHEAP_MODEL,
-        messages=[
+    model = CHEAP_MODEL if d["tier"] == "cheap" else FRONTIER_MODEL
+    kwargs = {
+        "model": model,
+        "messages": [
             {
                 "role": "user",
                 "content": f"Answer in 2-3 sentences using only this context:\n{context}\n\nQuestion: {task}",
             }
         ],
-        max_completion_tokens=1000,
-        reasoning_effort="low",
-    )
+        "max_completion_tokens": 1000,
+    }
+    if model == CHEAP_MODEL:
+        kwargs["reasoning_effort"] = "low"
+    resp = _groq_client().chat.completions.create(**kwargs)
 
     answer_text = resp.choices[0].message.content or ""
     yield sse(
@@ -101,7 +105,7 @@ def demo_run(task: str, top_k: int = 3):
         }
     )
     yield sse({"type": "STEP_FINISHED", "runId": run_id, "stepName": "answer"})
-    cost = compute_cost(CHEAP_MODEL, resp.usage.model_dump(), load_prices())
+    cost = compute_cost(model, resp.usage.model_dump(), load_prices())
     append_record(
         {"kind": "llm", "status": "ok", "tier": d["tier"], "run_id": run_id, **cost}
     )
